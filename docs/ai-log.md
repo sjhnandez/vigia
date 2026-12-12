@@ -36,3 +36,24 @@ Substantive mistakes the AI made while building Vigía: what was wrong, how it w
 - **How it was caught:** CodeQL on PR #2.
 - **Fix:** the config reads the polyfill files from Next's build manifest (`polyfillFiles`) instead.
 - **Lesson:** use the data a tool already exposes rather than parsing its output, and don't parse HTML with regular expressions.
+
+## 6. Shipped 404 pages that were empty on the server (2026-12-11, M0)
+
+- **What was wrong:** `app/not-found.tsx` rendered its own `<html>` with no root layout above it, so the prerendered not-found page nested one `<html>` inside another. Every 404 also reached the browser as Next's empty error shell, with the content rendered by client JavaScript. The end-to-end test passed because the browser ran that JavaScript.
+- **How it was caught:** `/code-review` on PR #2, then confirmed with `curl` against a production build. Two minimal Next.js 16.5 apps showed that a `notFound()` call in a dynamically rendered page always produces the empty shell, even in the standard layout.
+- **Fix:** `app/global-not-found.tsx` with `experimental.globalNotFound`, `dynamicParams = false` on `[locale]`, and no catch-all route. Every unknown URL now gets a static, bilingual 404 page. New tests read the server's HTML directly, without JavaScript.
+- **Lesson:** a browser test can pass on client-side rendering alone. For pages that must work before JavaScript runs, assert on the server's response.
+
+## 7. Hooks that silently skipped worktrees and deletions (2026-12-11, M0)
+
+- **What was wrong:** the edit hook resolved files against the main checkout, so edits inside a git worktree (the workflow CLAUDE.md prescribes) got no checks at all. The pre-commit check also ignored deleted files, so deleting an imported module skipped the typecheck.
+- **How it was caught:** `/code-review` on PR #2.
+- **Fix:** each file is checked in the checkout git says it belongs to, and staged deletions trigger a typecheck of their package. Both cases now have manual tests in a throwaway worktree.
+- **Lesson:** test hooks in every setup the workflow uses, and make "nothing to check" a decision, not a fall-through.
+
+## 8. A Docker test runner that only worked on this machine (2026-12-11, M0)
+
+- **What was wrong:** `pnpm e2e:docker` mounted the host's Node into the Linux container. That works only when the host is Linux and Node is a self-contained install; on macOS it mounts the wrong binary, and with a system Node it would hide the image's own `/usr`.
+- **How it was caught:** `/code-review` on PR #2.
+- **Fix:** the script refuses non-Linux or non-glibc hosts with an explanation, uses the image's Node when the host Node is a system install, and reports when Docker can't be started.
+- **Lesson:** a script others will run needs its assumptions about the machine checked and stated.

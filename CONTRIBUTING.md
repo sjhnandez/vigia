@@ -22,7 +22,7 @@ Vigía is a portfolio project, so most changes come from Sebastian, with Claude 
 
 The pre-commit hook scans staged changes for secrets, formats staged files, lints them and typechecks their packages. Run everything with `pnpm check`. For UI changes, also run `pnpm build && pnpm e2e:docker`.
 
-Screenshots only match when rendered in the same container as CI. After an intended visual change, run `pnpm e2e:docker --update-snapshots`, look at every changed image, and commit them with the change. Never regenerate them on the host.
+Screenshots only match when rendered in the same container as CI. After an intended visual change, run `pnpm e2e:docker --update-snapshots`, look at every changed image, and commit them with the change. Never regenerate them on the host. `pnpm e2e:docker` needs a Linux host, because the container reuses the checkout's `node_modules`.
 
 See [docs/testing.md](docs/testing.md) for every test layer.
 

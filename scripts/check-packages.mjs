@@ -7,43 +7,85 @@
 //   node scripts/check-packages.mjs --staged   pre-commit hook: checks the staged files.
 //   node scripts/check-packages.mjs <files…>   checks the given files.
 //
-// CI runs the full checks; this script keeps the feedback loop to the code that changed.
+// Each file is checked in the checkout it belongs to, so edits inside a git worktree are
+// checked in that worktree. CI runs the full checks; this keeps the loop to what changed.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-const root = path.resolve(import.meta.dirname, "..");
 const SOURCE = /\.(?:[cm]?[jt]sx?|json)$/;
 const LINTABLE = /\.(?:[cm]?[jt]sx?)$/;
 
-/** @param {string | undefined} mode */
+/** @type {Map<string, string | undefined>} */
+const checkouts = new Map();
+
+/**
+ * The root of the git checkout (main or worktree) that contains `file`, which may no
+ * longer exist.
+ * @param {string} file
+ */
+function checkoutOf(file) {
+  let dir = path.dirname(file);
+  while (!existsSync(dir)) dir = path.dirname(dir);
+  return rootOf(dir);
+}
+
+/**
+ * The root of the git checkout that contains the directory `dir`.
+ * @param {string} dir
+ */
+function rootOf(dir) {
+  if (!checkouts.has(dir)) {
+    let root;
+    try {
+      root = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: dir, encoding: "utf8" });
+    } catch {
+      root = undefined;
+    }
+    checkouts.set(dir, root?.trim());
+  }
+  return checkouts.get(dir);
+}
+
+/**
+ * @param {string | undefined} mode
+ * @returns {{ file: string, deleted: boolean }[]}
+ */
 function changedFiles(mode) {
   if (mode === "--hook") {
     const input = JSON.parse(readFileSync(0, "utf8") || "{}");
     const file = input?.tool_input?.file_path;
-    return typeof file === "string" ? [path.resolve(root, file)] : [];
+    if (typeof file !== "string") return [];
+    const cwd = typeof input.cwd === "string" ? input.cwd : process.cwd();
+    return [{ file: path.resolve(cwd, file), deleted: false }];
   }
   if (mode === "--staged") {
+    const root = rootOf(process.cwd());
+    if (!root) return [];
+    // Deletions count too: removing a module can break the code that imports it.
     const output = execFileSync(
       "git",
-      ["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"],
+      ["diff", "--cached", "--name-status", "--no-renames", "--diff-filter=ACMD", "-z"],
       { cwd: root, encoding: "utf8" },
     );
-    return output
-      .split("\0")
-      .filter(Boolean)
-      .map((file) => path.join(root, file));
+    const fields = output.split("\0").filter(Boolean);
+    const files = [];
+    for (let i = 0; i + 1 < fields.length; i += 2) {
+      files.push({ file: path.join(root, fields[i + 1] ?? ""), deleted: fields[i] === "D" });
+    }
+    return files;
   }
-  return process.argv.slice(2).map((file) => path.resolve(file));
+  return process.argv.slice(2).map((file) => ({ file: path.resolve(file), deleted: false }));
 }
 
 /**
  * The workspace package that owns `file`: one under apps/ or packages/, or the root
  * package for the repository's own scripts and config files.
  * @param {string} file
+ * @param {string} root
  */
-function ownerOf(file) {
+function ownerOf(file, root) {
   const [top, name] = path.relative(root, file).split(path.sep);
   if ((top === "apps" || top === "packages") && name) {
     const dir = path.join(root, top, name);
@@ -51,6 +93,7 @@ function ownerOf(file) {
     if (!existsSync(manifest)) return undefined;
     const { name: packageName, scripts = {} } = JSON.parse(readFileSync(manifest, "utf8"));
     return {
+      root,
       dir,
       name: packageName,
       lint: Boolean(scripts.lint),
@@ -59,8 +102,9 @@ function ownerOf(file) {
     };
   }
   const atRoot = path.dirname(file) === root;
-  if (atRoot || top === "scripts")
-    return { dir: root, name: "repository", lint: true, typecheck: false, typegen: false };
+  if (atRoot || top === "scripts") {
+    return { root, dir: root, name: "repository", lint: true, typecheck: false, typegen: false };
+  }
   return undefined;
 }
 
@@ -81,19 +125,17 @@ function pnpm(label, args, cwd) {
   });
 }
 
-const mode = process.argv[2];
-const owners = new Map();
-for (const file of changedFiles(mode)) {
-  if (!SOURCE.test(file) || !existsSync(file)) continue;
-  const owner = ownerOf(file);
-  if (!owner) continue;
-  const entry = owners.get(owner.dir) ?? { ...owner, files: [] };
-  entry.files.push(file);
-  owners.set(owner.dir, entry);
-}
-
 /** Lints the owner's changed files and typechecks the owner, in parallel. */
 async function check(owner) {
+  if (!existsSync(path.join(owner.root, "node_modules"))) {
+    return [
+      {
+        label: `${owner.name}: setup`,
+        code: 1,
+        output: `${owner.root} has no node_modules: run \`pnpm install\` there first.`,
+      },
+    ];
+  }
   // Type-aware lint rules need generated types (Next.js routes and root params). Generate
   // them once, first; the typecheck then calls tsc directly so nothing rewrites them while
   // ESLint reads them.
@@ -102,12 +144,11 @@ async function check(owner) {
     if (typegen.code !== 0) return [typegen];
   }
   const runs = [];
-  const lintFiles = owner.files.filter((file) => LINTABLE.test(file));
-  if (owner.lint && lintFiles.length > 0) {
+  if (owner.lint && owner.lintFiles.length > 0) {
     runs.push(
       pnpm(
         `${owner.name}: eslint`,
-        ["exec", "eslint", "--max-warnings", "0", "--no-warn-ignored", ...lintFiles],
+        ["exec", "eslint", "--max-warnings", "0", "--no-warn-ignored", ...owner.lintFiles],
         owner.dir,
       ),
     );
@@ -117,6 +158,18 @@ async function check(owner) {
     runs.push(pnpm(`${owner.name}: typecheck`, args, owner.dir));
   }
   return Promise.all(runs);
+}
+
+const mode = process.argv[2];
+const owners = new Map();
+for (const { file, deleted } of changedFiles(mode)) {
+  if (!SOURCE.test(file) || (!deleted && !existsSync(file))) continue;
+  const root = checkoutOf(file);
+  const owner = root ? ownerOf(file, root) : undefined;
+  if (!owner) continue;
+  const entry = owners.get(owner.dir) ?? { ...owner, lintFiles: [] };
+  if (!deleted && LINTABLE.test(file)) entry.lintFiles.push(file);
+  owners.set(owner.dir, entry);
 }
 
 const results = (await Promise.all([...owners.values()].map(check))).flat();

@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { LanguageSwitch } from "@/components/language-switch";
 import { SkipLink } from "@/components/skip-link";
 import { routing } from "@/i18n/routing";
-import "../globals.css";
+import "@/app/globals.css";
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
@@ -16,6 +16,10 @@ const instrumentSans = Instrument_Sans({
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+// Only the locales above exist; any other first segment (e.g. /unknown.txt) is an unmatched
+// route, which app/global-not-found.tsx renders.
+export const dynamicParams = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");

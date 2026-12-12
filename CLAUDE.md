@@ -42,7 +42,7 @@ Vigía is a payments monitoring console with an AI analyst, built on simulated d
 - Update the docs and the AI log (`/ai-log`) in the same PR.
 - Ask Sebastian before installing software, creating external resources (repositories, cloud projects, keys), or anything that publishes (pushes, deploys, PR or issue comments).
 - API keys live only in gitignored `.env.local` files. Never export `ANTHROPIC_API_KEY` in a shell profile and never run `ant auth login` on this machine: Claude Code would pick either up.
-- Imports: in `packages/*`, relative imports carry the `.ts` extension, because that code runs on Node directly. In `apps/web`, imports are extensionless and use the `@/` alias.
+- Imports: in `packages/*`, relative imports carry the `.ts` extension, because that code runs on Node directly. In `apps/web`, imports are extensionless, and anything under `src/` is imported through the `@/` alias (the message catalogs in `messages/` stay relative).
 
 ## Workflow for each PR
 
@@ -62,7 +62,8 @@ Vigía is a payments monitoring console with an AI analyst, built on simulated d
 ## Gotchas
 
 - pnpm 12 keeps its settings in `pnpm-workspace.yaml` and fails on unknown keys. A new dependency with an install script fails the install until it's listed in `allowBuilds`. Versions published less than a day ago aren't installed, so use a range that allows an older one.
-- Generate visual baselines only with `pnpm e2e:docker --update-snapshots`, never on the host.
+- Generate visual baselines only with `pnpm e2e:docker --update-snapshots`, never on the host. It needs a Linux host, since the container reuses this checkout's `node_modules`.
+- Unknown URLs get `app/global-not-found.tsx`, prerendered and served with status 404; `[locale]` allows only `en` and `es`. A `notFound()` call in a dynamically rendered page reaches the browser as an empty error shell that JavaScript fills in (Next.js 16.5 behavior).
 - The locale comes from the `[locale]` root segment through `next/root-params`; next-intl 4.17 deprecates `setRequestLocale`.
 - Route and root-params types are generated into `.next/types` by `next typegen`, which `pnpm typecheck` runs first.
 - WebKit focuses links with Alt+Tab, not Tab.

@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { LanguageSwitch } from "./language-switch";
+import { LanguageSwitch } from "@/components/language-switch";
 
 const names = { en: "English", es: "Español" };
 

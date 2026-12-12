@@ -26,6 +26,7 @@ blob-report/
 # Local tool and editor state
 .vercel/
 .claude/settings.local.json
+.claude/worktrees/
 mise.local.toml
 .DS_Store
 *.pem

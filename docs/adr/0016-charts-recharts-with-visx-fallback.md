@@ -14,4 +14,4 @@ Why: fast to build, with a fallback for accessibility.
 ## Consequences
 
 - Every chart also needs a one-sentence summary, a table view and keyboard-focusable data points, whichever library draws it.
-- Chart code counts against the first-load JavaScript budget of 200 KB gzipped. At M0 the skeleton already uses 154 kB of it ([ADR 0024](0024-quality-toolchain.md)), so charts must load lazily.
+- Chart code counts against the first-load JavaScript budget of 200 KB gzipped. At M0 the skeleton already uses 147 kB of it ([ADR 0024](0024-quality-toolchain.md)), so charts must load lazily.

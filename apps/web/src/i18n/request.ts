@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import * as rootParams from "next/root-params";
 import { hasLocale, type Locale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
-import { routing } from "./routing";
+import { routing } from "@/i18n/routing";
 
 const messageLoaders = {
   en: () => import("../../messages/en.json"),

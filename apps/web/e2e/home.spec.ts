@@ -1,7 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-
-const WCAG_2_2_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+import { WCAG_2_2_AA } from "./wcag";
 
 test("redirects / to the English home page by default", async ({ page }) => {
   await page.goto("/");
@@ -58,10 +57,3 @@ for (const locale of ["en", "es"]) {
     expect(results.violations).toEqual([]);
   });
 }
-
-test("unknown pages return 404 with a localized message", async ({ page }) => {
-  const response = await page.goto("/es/no-existe");
-
-  expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Página no encontrada");
-});

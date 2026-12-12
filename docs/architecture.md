@@ -59,8 +59,10 @@ Packages are plain TypeScript and never import Next.js; they run on Node directl
 
 - Every page lives under `app/[locale]`, which is the root layout: there is no `app/layout.tsx`. The layout sets `<html lang>` from the locale.
 - `src/proxy.ts` (next-intl) redirects `/` to `/en` or `/es`, from the locale cookie or `Accept-Language`.
-- `src/i18n/request.ts` reads the locale from the root segment through `next/root-params` and loads that locale's messages. A path whose first segment isn't a locale, such as `/unknown.txt`, renders the bilingual `app/not-found.tsx`. An unknown path inside a locale renders the localized `[locale]/not-found.tsx` through the `[...rest]` catch-all.
-- `/en` and `/es` are prerendered as static HTML at build time.
+- `src/i18n/request.ts` reads the locale from the root segment through `next/root-params` and loads that locale's messages.
+- `[locale]` allows only `en` and `es` (`dynamicParams = false`). Any URL that matches no route, such as `/unknown.txt` or `/es/no-existe`, gets `app/global-not-found.tsx` (`experimental.globalNotFound`): a bilingual page, prerendered as static HTML, served with status 404.
+- `/en`, `/es` and the not-found page are prerendered as static HTML at build time.
+- When a page calls `notFound()` during a dynamic render, Next.js 16.5 sends an empty error shell and the browser renders the not-found content from the page data. Pages that need a localized not-found (from M2) add `[locale]/not-found.tsx` with a test, knowing its content won't be in the server HTML.
 
 ## Analyst request (from M4)
 
