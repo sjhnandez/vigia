@@ -1,0 +1,25 @@
+{
+  "Metadata": {
+    "title": "Vigía: payments monitoring console",
+    "description": "A live payments monitoring console with an AI analyst, built on simulated data."
+  },
+  "Layout": {
+    "skipToContent": "Skip to content",
+    "brand": "Vigía"
+  },
+  "LanguageSwitch": {
+    "label": "Language",
+    "en": "English",
+    "es": "Español"
+  },
+  "HomePage": {
+    "title": "Payments monitoring console",
+    "lead": "Vigía watches authorization approval rates for eight fictional Latin American issuer banks, with an AI analyst that explains what changed.",
+    "status": "Under construction: the dashboard and the analyst arrive in the next milestones."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "This page doesn't exist.",
+    "home": "Go to the home page"
+  }
+}

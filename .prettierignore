@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+CHANGELOG.md
+# The v1 plan is a dated record; later changes go through ADRs, not edits.
+docs/plan.md
+**/.next/
+**/coverage/
+**/reports/
+**/playwright-report/
+**/test-results/
+**/*-snapshots/

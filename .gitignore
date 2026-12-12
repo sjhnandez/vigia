@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test and report output
+coverage/
+reports/
+playwright-report/
+test-results/
+blob-report/
+.lighthouseci/
+
+# Environment files hold secrets. Only the example is committed.
+.env
+.env.*
+!.env.example
+
+# Local tool and editor state
+.vercel/
+.claude/settings.local.json
+mise.local.toml
+.DS_Store
+*.pem

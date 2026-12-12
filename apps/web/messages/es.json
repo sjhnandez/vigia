@@ -1,0 +1,25 @@
+{
+  "Metadata": {
+    "title": "Vigía: consola de monitoreo de pagos",
+    "description": "Una consola de monitoreo de pagos en vivo con un analista de IA, construida sobre datos simulados."
+  },
+  "Layout": {
+    "skipToContent": "Saltar al contenido",
+    "brand": "Vigía"
+  },
+  "LanguageSwitch": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español"
+  },
+  "HomePage": {
+    "title": "Consola de monitoreo de pagos",
+    "lead": "Vigía vigila las tasas de aprobación de autorizaciones de ocho bancos emisores latinoamericanos ficticios, con un analista de IA que explica qué cambió.",
+    "status": "En construcción: el tablero y el analista llegan en los próximos hitos."
+  },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "description": "Esta página no existe.",
+    "home": "Ir a la página de inicio"
+  }
+}

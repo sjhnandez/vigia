@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/* Placeholder theme until the M2 design tokens. */
+@theme inline {
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+}

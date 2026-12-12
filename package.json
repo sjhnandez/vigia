@@ -1,0 +1,38 @@
+{
+  "name": "vigia",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Payments monitoring console with an AI analyst, built on simulated data.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @vigia/web dev",
+    "build": "pnpm --filter @vigia/web build",
+    "start": "pnpm --filter @vigia/web start",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint --max-warnings 0 *.js scripts && pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm test:unit && pnpm test:integration",
+    "test:unit": "pnpm -r --if-present test:unit",
+    "test:integration": "pnpm -r --if-present test:integration",
+    "e2e": "pnpm --filter @vigia/web e2e",
+    "e2e:docker": "pnpm --filter @vigia/web e2e:docker",
+    "size": "pnpm --filter @vigia/web size",
+    "lighthouse": "pnpm --filter @vigia/web lighthouse",
+    "secrets": "gitleaks git --redact --no-banner"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@vigia/config": "workspace:*",
+    "eslint": "^10.16.0",
+    "lefthook": "^2.3.2",
+    "prettier": "^3.10.2"
+  }
+}
