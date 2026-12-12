@@ -22,3 +22,17 @@ Substantive mistakes the AI made while building Vigía: what was wrong, how it w
 - **How it was caught:** `pnpm typecheck`.
 - **Fix:** removed the option; no message takes arguments yet.
 - **Lesson:** check what a type-generation feature produces before combining it with your own typing. Revisit when messages get ICU arguments (M2).
+
+## 4. Called the gates green on build leftovers that CI doesn't have (2026-12-11, M0)
+
+- **What was wrong:** the type-aware lint rules in `apps/web` need types that `next typegen` writes into `.next/types` (routes and `next/root-params`). The lint script didn't generate them. Locally they were left over from earlier builds, so every local run passed. In CI, lint runs on a clean checkout before the typecheck, and `next/root-params` resolved to Next's untyped placeholder.
+- **How it was caught:** CI on PR #2 (the Checks job).
+- **Fix:** `lint` runs `next typegen` first, and the pre-commit and edit hooks generate types before linting.
+- **Lesson:** before calling the gates green, run them from a clean checkout, with no build output or generated files.
+
+## 5. Matched HTML tags with a regex in the size budget (2026-12-11, M0)
+
+- **What was wrong:** the size-limit config found the polyfill script by matching `<script … noModule>` tags with a regular expression. CodeQL flagged it as a high-severity "bad HTML filtering regexp" (`js/bad-tag-filter`) because it misses `<SCRIPT>`. The input is our own build output, so it wasn't exploitable, but it was fragile.
+- **How it was caught:** CodeQL on PR #2.
+- **Fix:** the config reads the polyfill files from Next's build manifest (`polyfillFiles`) instead.
+- **Lesson:** use the data a tool already exposes rather than parsing its output, and don't parse HTML with regular expressions.

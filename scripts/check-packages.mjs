@@ -55,11 +55,12 @@ function ownerOf(file) {
       name: packageName,
       lint: Boolean(scripts.lint),
       typecheck: Boolean(scripts.typecheck),
+      typegen: Boolean(scripts.typegen),
     };
   }
   const atRoot = path.dirname(file) === root;
   if (atRoot || top === "scripts")
-    return { dir: root, name: "repository", lint: true, typecheck: false };
+    return { dir: root, name: "repository", lint: true, typecheck: false, typegen: false };
   return undefined;
 }
 
@@ -91,11 +92,19 @@ for (const file of changedFiles(mode)) {
   owners.set(owner.dir, entry);
 }
 
-const checks = [];
-for (const owner of owners.values()) {
+/** Lints the owner's changed files and typechecks the owner, in parallel. */
+async function check(owner) {
+  // Type-aware lint rules need generated types (Next.js routes and root params). Generate
+  // them once, first; the typecheck then calls tsc directly so nothing rewrites them while
+  // ESLint reads them.
+  if (owner.typegen) {
+    const typegen = await pnpm(`${owner.name}: typegen`, ["run", "--silent", "typegen"], owner.dir);
+    if (typegen.code !== 0) return [typegen];
+  }
+  const runs = [];
   const lintFiles = owner.files.filter((file) => LINTABLE.test(file));
   if (owner.lint && lintFiles.length > 0) {
-    checks.push(
+    runs.push(
       pnpm(
         `${owner.name}: eslint`,
         ["exec", "eslint", "--max-warnings", "0", "--no-warn-ignored", ...lintFiles],
@@ -104,11 +113,14 @@ for (const owner of owners.values()) {
     );
   }
   if (owner.typecheck) {
-    checks.push(pnpm(`${owner.name}: typecheck`, ["run", "--silent", "typecheck"], owner.dir));
+    const args = owner.typegen ? ["exec", "tsc", "--noEmit"] : ["run", "--silent", "typecheck"];
+    runs.push(pnpm(`${owner.name}: typecheck`, args, owner.dir));
   }
+  return Promise.all(runs);
 }
 
-const failures = (await Promise.all(checks)).filter((check) => check.code !== 0);
+const results = (await Promise.all([...owners.values()].map(check))).flat();
+const failures = results.filter((result) => result.code !== 0);
 if (failures.length > 0) {
   const report = failures.map((check) => `✖ ${check.label}\n${check.output.trim()}`).join("\n\n");
   process.stderr.write(`${report}\n`);

@@ -3,24 +3,24 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-const page = path.join(import.meta.dirname, ".next/server/app/en.html");
+const build = path.join(import.meta.dirname, ".next");
+const page = path.join(build, "server/app/en.html");
 if (!existsSync(page)) {
   throw new Error(`${page} is missing: run \`pnpm build\` before \`pnpm size\`.`);
 }
 
-const html = readFileSync(page, "utf8");
-const chunk = /\/_next\/(static\/[^"'\s\\]+?\.js)/;
-
-// Script tags and the RSC payload both name chunks. Legacy polyfills sit in a `noModule`
-// script, which modern browsers skip, so they don't count.
-const legacy = new Set(
-  [...html.matchAll(/<script\b[^>]*>/g)]
-    .filter(([tag]) => /\bnoModule\b/i.test(tag))
-    .map(([tag]) => chunk.exec(tag)?.[1])
-    .filter((file) => file !== undefined),
+// Legacy polyfills load only in browsers without ES modules, so they don't count. Next.js
+// lists them in its build manifest.
+const { polyfillFiles = [] } = JSON.parse(
+  readFileSync(path.join(build, "build-manifest.json"), "utf8"),
 );
-const scripts = [...new Set([...html.matchAll(new RegExp(chunk, "g"))].map((m) => m[1]))]
-  .filter((file) => file !== undefined && !legacy.has(file))
+const legacy = new Set(polyfillFiles);
+
+// The script tags and the RSC payload together name every chunk the page loads.
+const html = readFileSync(page, "utf8");
+const scripts = [...new Set(html.match(/\/_next\/static\/[^"'\s\\]+?\.js/g) ?? [])]
+  .map((url) => url.slice("/_next/".length))
+  .filter((file) => !legacy.has(file))
   .map((file) => `.next/${file}`);
 
 const config = [
