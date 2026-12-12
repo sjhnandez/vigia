@@ -1,0 +1,42 @@
+name: Task
+description: A unit of work for one PR, with acceptance criteria.
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What should change, and why.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable statements; the PR is done when all of them hold.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone
+      options:
+        - M0 Foundations
+        - M1 Simulator and data
+        - M2 Dashboard
+        - M3 Alerts and drills UI
+        - M4 Analyst
+        - M5 Evals
+        - M6 RAG
+        - M7 Hardening
+        - M8 Docs and launch
+        - v1.1 backlog
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Links to the plan, ADRs, designs or prior discussion.

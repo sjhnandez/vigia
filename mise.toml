@@ -1,0 +1,6 @@
+# Tool versions for local development and CI (jdx/mise-action reads this file).
+# Exact pins; bump them in a PR. See docs/adr/0007-toolchain-mise-node-pnpm.md.
+[tools]
+node = "24.24.0"
+pnpm = "12.29.0"
+gitleaks = "8.30.1"

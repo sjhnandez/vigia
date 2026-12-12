@@ -1,0 +1,24 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Since pnpm 11, settings live here; .npmrc holds only auth and registry settings.
+
+# Supply chain: don't resolve versions published less than a day ago. This is
+# pnpm's default since v11, stated here so a change of default can't loosen it.
+minimumReleaseAge: 1440
+
+# Dependencies allowed to run install scripts. pnpm blocks all others, and
+# strictDepBuilds (on by default) fails the install when a new one appears.
+allowBuilds:
+  # Installs the git hooks from lefthook.yml; skipped when CI is set.
+  lefthook: true
+  # Native addons whose prebuilt binaries come as optional dependencies; their
+  # scripts only verify the binary or build it from source as a fallback.
+  "@parcel/watcher": false
+  "@swc/core": false
+  # Testcontainers' SSH transport to remote Docker hosts, which tests don't use.
+  cpu-features: false
+  ssh2: false
+  # Prints a notice.
+  protobufjs: false

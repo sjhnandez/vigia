@@ -1,0 +1,49 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    # One entry for the whole pnpm workspace; Dependabot reads pnpm-workspace.yaml.
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Let new releases mature first (pnpm itself refuses versions under a day old).
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: chore(deps)
+    open-pull-requests-limit: 10
+    groups:
+      next:
+        patterns: ["next", "eslint-config-next", "@next/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      # Alone, because a new Playwright usually needs new visual baselines.
+      playwright:
+        patterns: ["@playwright/test"]
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+      dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+    ignore:
+      # ADR 0026: TypeScript 7 waits until typescript-eslint and eslint-config-next support it.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Node types follow the Node major pinned in mise.toml (ADR 0007).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]

@@ -1,0 +1,18 @@
+# Git hooks (https://lefthook.dev), installed by `pnpm install`.
+# CI repeats every check, so skipping a hook (LEFTHOOK=0) only delays the failure.
+pre-commit:
+  piped: true
+  jobs:
+    - name: secrets
+      run: ./scripts/with-tools.sh gitleaks git --pre-commit --staged --redact --no-banner
+    - name: format
+      glob: "*.{js,mjs,cjs,ts,tsx,json,jsonc,md,yml,yaml,css}"
+      run: ./scripts/with-tools.sh pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: lint and typecheck
+      run: ./scripts/with-tools.sh node scripts/check-packages.mjs --staged
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: ./scripts/with-tools.sh pnpm exec commitlint --edit {1}
