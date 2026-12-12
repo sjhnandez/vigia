@@ -1,6 +1,6 @@
 # 0025. Repository workflow, git hooks and supply-chain checks
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-11
 - Deciders: Sebastian Hernandez P.
 - Source: plan sections 6.5, 7.2 and 7.3

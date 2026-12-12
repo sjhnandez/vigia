@@ -40,19 +40,23 @@ Vigía is a payments monitoring console with an AI analyst, built on simulated d
 - Every user-facing string goes through next-intl, in `en.json` and `es.json` together; a test checks that the keys match.
 - Every UI change passes axe and the keyboard checks in the end-to-end tests. Use the accessibility-reviewer subagent for non-trivial UI.
 - Update the docs and the AI log (`/ai-log`) in the same PR.
-- Ask Sebastian before installing software, creating external resources (repositories, cloud projects, keys), or anything that publishes (pushes, deploys, PR or issue comments).
+- The PR workflow below runs without asking: pushing branches, opening issues and PRs, posting and resolving review comments, and squash-merging. Still ask Sebastian first before installing software, creating external resources (repositories, cloud projects, keys), spending money (live-API evals), or changing a decision he made in the plan or an ADR.
+- Raise questions for Sebastian in the conversation, not in PR descriptions or issues.
 - API keys live only in gitignored `.env.local` files. Never export `ANTHROPIC_API_KEY` in a shell profile and never run `ant auth login` on this machine: Claude Code would pick either up.
 - Imports: in `packages/*`, relative imports carry the `.ts` extension, because that code runs on Node directly. In `apps/web`, imports are extensionless, and anything under `src/` is imported through the `@/` alias (the message catalogs in `messages/` stay relative).
 
 ## Workflow for each PR
 
+Automated end to end ([ADR 0027](docs/adr/0027-automated-pr-workflow.md)):
+
 1. An issue with acceptance criteria.
 2. Plan mode.
 3. Work in a git worktree, on a short-lived branch.
 4. Tests pass: `pnpm check`, plus `pnpm build && pnpm e2e:docker` for UI changes.
-5. `/code-review`, with its findings posted to the PR.
-6. Sebastian reviews and writes the explain-back in the PR description.
-7. Squash merge. The PR title is a Conventional Commit, and CI checks it.
+5. `/code-review --comment`. Fix every finding, reply on each thread with what fixed it, and resolve it.
+6. Squash-merge once every required check passes and every thread is resolved, then report the merge in the conversation. The PR title is a Conventional Commit, and CI checks it.
+
+PRs that touch `packages/analyst/src/loop.ts` wait for Sebastian: review them, but don't merge them.
 
 ## Hooks and helpers
 

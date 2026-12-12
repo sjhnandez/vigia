@@ -1,6 +1,6 @@
 # 0001. Record architecture decisions
 
-- Status: Accepted
+- Status: Accepted; who accepts ADRs is superseded by [ADR 0027](0027-automated-pr-workflow.md)
 - Date: 2026-12-11
 - Deciders: Sebastian Hernandez P.
 

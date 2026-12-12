@@ -14,7 +14,7 @@ Vigía is a portfolio project, so most changes come from Sebastian, with Claude 
 1. Open an issue with acceptance criteria (the Task template).
 2. Branch from `main`. Keep branches short-lived.
 3. Commit with [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`, `chore:` …). The commit-msg hook checks them.
-4. Open a PR. Its title is a Conventional Commit too, because PRs are squash-merged and CI checks the title. Fill in the template, including the explain-back.
+4. Open a PR. Its title is a Conventional Commit too, because PRs are squash-merged and CI checks the title. Fill in the template.
 5. CI must pass: checks, end-to-end and visual tests, secret scan, CodeQL. Vercel posts a preview deployment.
 6. Squash merge.
 

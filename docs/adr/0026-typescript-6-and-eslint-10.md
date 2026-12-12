@@ -1,6 +1,6 @@
 # 0026. TypeScript 6.0 and ESLint 10
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-11
 - Deciders: Sebastian Hernandez P.
 

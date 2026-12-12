@@ -10,4 +10,4 @@ Draft an ADR for: $ARGUMENTS
 3. Fill in Context (the forces, facts and constraints, with sources), Decision, Consequences (good and bad), Alternatives considered (each with the reason it lost), and Revisit when, if there's a trigger. If the conversation doesn't say what the context or the reason is, ask instead of inventing one.
 4. If it replaces an earlier ADR, set that ADR's status to "Superseded by NNNN" and link the two both ways. Change nothing else in an accepted ADR.
 5. Add the new ADR to the index in docs/adr/README.md.
-6. Show me the draft. Sebastian accepts ADRs, so leave the status at Proposed.
+6. Set the status to Accepted: it takes effect when the PR that adds it merges ([ADR 0027](../../docs/adr/0027-automated-pr-workflow.md)). If the ADR changes a decision Sebastian made in the plan or an earlier ADR, leave it Proposed, raise it in the conversation, and set it to Accepted only once he agrees.

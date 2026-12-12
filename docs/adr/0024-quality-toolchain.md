@@ -1,6 +1,6 @@
 # 0024. Quality toolchain and the M0 gates
 
-- Status: Accepted for the tools the plan names; Proposed for the M0 choices marked below
+- Status: Accepted
 - Date: 2026-12-11
 - Deciders: Sebastian Hernandez P.
 - Source: plan sections 6 and 7.2
@@ -20,7 +20,7 @@ From the plan:
 - Mutation testing: StrykerJS. Performance: Lighthouse CI and size-limit.
 - Tests never call a live API.
 
-M0 choices (Proposed):
+M0 choices:
 
 1. Component tests run in Vitest with jsdom and Testing Library. Storybook arrives with the first designed components in M2.
 2. StrykerJS arrives in M1 with the first core code (the simulator).
